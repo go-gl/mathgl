@@ -730,3 +730,21 @@ func TestQuatDot(t *testing.T) {
 		}
 	}
 }
+
+func TestQuatNlerpShortestPath(t *testing.T) {
+	q1 := QuatRotate(DegToRad(10), Vec3{0, 1, 0}).Normalize()
+	q2 := QuatRotate(DegToRad(30), Vec3{0, 1, 0}).Normalize()
+	expected := QuatNlerp(q1, q2, 0.5)
+
+	// Negating q2 represents the identical 3D orientation in the opposite S^3 hemisphere.
+	got := QuatNlerp(q1, q2.Scale(-1), 0.5)
+	if !got.OrientationEqualThreshold(expected, 1e-6) {
+		t.Errorf("QuatNlerp opposite hemisphere took long arc: got %v, expected orientation %v", got, expected)
+	}
+
+	// Antipodal equivalent quaternions (q and -q) should remain at orientation q.
+	antipodal := QuatNlerp(q1, q1.Scale(-1), 0.5)
+	if !antipodal.OrientationEqualThreshold(q1, 1e-6) {
+		t.Errorf("QuatNlerp(q, -q, 0.5) collapsed away from q: got %v, expected orientation %v", antipodal, q1)
+	}
+}
