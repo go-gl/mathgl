@@ -256,6 +256,9 @@ func QuatLerp(q1, q2 Quat, amount float32) Quat {
 // use this more often unless you're suffering from choppiness due to the
 // non-constant velocity problem.
 func QuatNlerp(q1, q2 Quat, amount float32) Quat {
+	if q1.Dot(q2) < 0 {
+		q2 = q2.Scale(-1)
+	}
 	return QuatLerp(q1, q2, amount).Normalize()
 }
 
